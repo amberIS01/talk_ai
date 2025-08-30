@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo Sineva - Admin Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+      
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+      
+        .dashboard-header {
+            background: #2563eb;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+      
+        .dashboard-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+      
+        .dashboard-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+      
+        .leads-section {
+            padding: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .refresh-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: #059669;
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .leads-table th {
+            background: #f8fafc;
+            color: #374151;
+            font-weight: 600;
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .leads-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        .leads-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-new {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-contacted {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-qualified {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .contact-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            min-width: 90px;
+            transition: background-color 0.2s;
+        }
+
+        .contact-btn:hover {
+            background: #b91c1c;
+        }
+
+        .contact-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 5px;
+            min-width: 30px;
+            transition: background-color 0.2s;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .delete-all-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .delete-all-btn:hover {
+            background: #dc2626;
+        }
+
+        .source-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .source-form {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .source-chat {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc2626;
+            background: #fee2e2;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 20px 30px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <a href="/" class="back-link">← Back to AI Chat</a>
+        
+        <div class="dashboard-header">
+            <h1>🏢 Admin Dashboard</h1>
+            <p>Lead Management & Contact Tracking System</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalLeads">-</div>
+                <div class="stat-label">Total Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="newLeads">-</div>
+                <div class="stat-label">New Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="contactedLeads">-</div>
+                <div class="stat-label">Contacted</div>
+            </div>
+        </div>
+      
+        <div class="leads-section">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">All Leads</div>
+                    <p style="color: #64748b; font-size: 14px;">Collected from website forms and chat interactions</p>
+                </div>
+                <div>
+                    <button class="refresh-btn" onclick="loadLeads()">🔄 Refresh</button>
+                    <button class="delete-all-btn" onclick="deleteAllLeads()">🗑️ Delete All</button>
+                </div>
+            </div>
+
+            <div id="loadingMessage" class="loading">
+                Loading leads...
+            </div>
+
+            <div id="errorMessage" class="error" style="display: none;">
+                <strong>Error loading leads.</strong> Please check the connection and try again.
+            </div>
+
+            <div id="leadsTableContainer" style="display: none;">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Info</th>
+                            <th>Business</th>
+                            <th>Investment</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load leads when page loads
+        window.addEventListener('load', function() {
+            loadLeads();
+        });
+
+        async function loadLeads() {
+            const loadingMessage = document.getElementById('loadingMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const tableContainer = document.getElementById('leadsTableContainer');
+            
+            // Show loading state
+            loadingMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            tableContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/admin/leads');
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayLeads(data.leads);
+                    updateStats(data.stats);
+                } else {
+                    throw new Error(data.error || 'Failed to load leads');
+                }
+            } catch (error) {
+                console.error('Error loading leads:', error);
+                errorMessage.style.display = 'block';
+                errorMessage.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            } finally {
+                loadingMessage.style.display = 'none';
+            }
+        }
+
+        function displayLeads(leads) {
+            const tableBody = document.getElementById('leadsTableBody');
+            const tableContainer = document.getElementById('leadsTableContainer');
+            
+            if (leads.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px; color: #64748b;">No leads found yet. They will appear here once users submit forms or chat.</td></tr>';
+            } else {
+                tableBody.innerHTML = leads.map(lead => `
+                    <tr>
+                        <td><strong>${escapeHtml(lead.name || 'N/A')}</strong></td>
+                        <td>
+                            <div>${escapeHtml(lead.email || 'No email')}</div>
+                            <div style="color: #64748b; font-size: 12px;">${escapeHtml(lead.phone || 'No phone')}</div>
+                        </td>
+                        <td>
+                            <div>${escapeHtml(lead.business_type || 'Not specified')}</div>
+                            <div style="color: #64748b; font-size: 12px;">${escapeHtml(lead.country || 'Unknown country')}</div>
+                        </td>
+                        <td>${escapeHtml(lead.investment_capacity || 'Not specified')}</td>
+                        <td><span class="source-badge source-${lead.source === 'consultation_form' ? 'form' : 'chat'}">${lead.source === 'consultation_form' ? 'Form' : 'Chat'}</span></td>
+                        <td><span class="status-badge status-${lead.status}">${lead.status.replace('_', ' ')}</span></td>
+                        <td style="font-size: 12px; color: #64748b;">${formatDate(lead.created_at)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="contact-btn" onclick="contactLead('${lead.id}', '${escapeHtml(lead.name)}')" 
+                                        ${lead.status === 'contacted' ? 'disabled' : ''}>
+                                    ${lead.status === 'contacted' ? '✓ Contacted' : '📞 Contact'}
+                                </button>
+                                <button class="delete-btn" onclick="deleteLead('${lead.id}', '${escapeHtml(lead.name)}')" 
+                                        title="Delete lead permanently">
+                                    🗑️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            tableContainer.style.display = 'block';
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalLeads').textContent = stats.total || 0;
+            document.getElementById('newLeads').textContent = stats.new || 0;
+            document.getElementById('contactedLeads').textContent = stats.contacted || 0;
+        }
+
+        async function contactLead(leadId, leadName) {
+            if (confirm(`Contact ${leadName}? This will mark them as contacted and potentially initiate a call.`)) {
+                try {
+                    const response = await fetch(`/api/admin/contact/${leadId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        alert(`Contact initiated for ${leadName}!\n\nStatus: ${result.status}\nNext Action: ${result.next_action || 'Follow up scheduled'}`);
+                        loadLeads(); // Refresh the leads table
+                    } else {
+                        alert(`Error: ${result.error}`);
+                    }
+                } catch (error) {
+                    alert(`Network error: ${error.message}`);
+                }
+            }
+        }
+
+        async function deleteLead(leadId, leadName) {
+            if (confirm(`Are you sure you want to permanently delete "${leadName}"?\n\nThis action cannot be undone.`)) {
+                try {
+                    const response = await fetch(`/api/admin/lead/${leadId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        alert(`Lead "${leadName}" has been deleted successfully.`);
+                        loadLeads(); // Refresh the leads table
+                    } else {
+                        alert(`Error deleting lead: ${result.error}`);
+                    }
+                } catch (error) {
+                    alert(`Network error: ${error.message}`);
+                }
+            }
+        }
+
+        async function deleteAllLeads() {
+            if (confirm('⚠️ WARNING: This will permanently delete ALL leads!\n\nThis action cannot be undone. Are you absolutely sure?')) {
+                if (confirm('🔴 FINAL CONFIRMATION\n\nThis will delete ALL lead data permanently. Click OK only if you are 100% sure.')) {
+                    try {
+                        const response = await fetch('/api/admin/leads/all', {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (response.ok) {
+                            alert(`Successfully deleted ${result.deleted_count} leads.`);
+                            loadLeads(); // Refresh the leads table
+                        } else {
+                            alert(`Error deleting leads: ${result.error}`);
+                        }
+                    } catch (error) {
+                        alert(`Network error: ${error.message}`);
+                    }
+                }
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            } catch {
+                return 'Invalid date';
+            }
+        }
+    </script>
+</body>
+</html>

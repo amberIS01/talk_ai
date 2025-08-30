@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo Sineva - AI Assistant</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+      
+        .chat-container {
+            width: 400px;
+            height: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+      
+        .nav-bar {
+            background: #1e40af;
+            padding: 0;
+        }
+      
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+      
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+      
+        .nav-item:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+      
+        .nav-item.active {
+            color: white;
+            border-bottom-color: #60a5fa;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .new-chat-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background-color 0.2s;
+        }
+        
+        .new-chat-btn:hover {
+            background: #b91c1c;
+        }
+      
+        .chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+      
+        .chat-header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+      
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+      
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+      
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+      
+        .message.user {
+            justify-content: flex-end;
+        }
+      
+        .message.assistant {
+            justify-content: flex-start;
+        }
+      
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+      
+        .message.user .message-bubble {
+            background: #2563eb;
+            color: white;
+        }
+      
+        .message.assistant .message-bubble {
+            background: white;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+      
+      
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+      
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+      
+        .chat-input input:focus {
+            border-color: #2563eb;
+        }
+      
+        .chat-input button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+      
+        .chat-input button:hover {
+            background: #1d4ed8;
+        }
+      
+        .form-link {
+            text-align: center;
+            padding: 12px 20px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+      
+        .form-link a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 400;
+        }
+      
+        .form-link a:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+      
+        .typing {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            color: #64748b;
+            font-style: italic;
+            font-size: 13px;
+        }
+      
+        .typing-dots {
+            display: flex;
+            gap: 2px;
+        }
+      
+        .typing-dots span {
+            width: 4px;
+            height: 4px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+      
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+      
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+            30% { transform: translateY(-10px); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="nav-bar">
+            <div class="nav-container">
+                <a href="/" class="nav-item active">💬 AI Chat</a>
+                <button class="new-chat-btn" onclick="clearChatHistory()">🗑️ New Chat</button>
+            </div>
+        </div>
+        <div class="chat-header">
+            <h1>🌎 Grupo Sineva</h1>
+            <p>AI Assistant - Business Immigration</p>
+        </div>
+      
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be loaded from backend or localStorage -->
+        </div>
+      
+      
+        <div class="typing" id="typing">
+            <span>Maria is typing</span>
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+      
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+      
+        <div class="form-link">
+            <a href="/form">📝 Prefer a detailed form? Click here for our consultation request</a>
+            <br><br>
+            <a href="/admin" style="color: #6b7280; font-size: 11px;">🏢 Admin Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = null;
+      
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+      
+      
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+          
+            if (!message) return;
+          
+            // Clear input
+            input.value = '';
+          
+            // Add user message to chat
+            addMessage('user', message);
+          
+            // Show typing indicator
+            showTyping(true);
+          
+            try {
+                const response = await fetch('/api/chat/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId,
+                        channel: 'website'
+                    })
+                });
+              
+                const data = await response.json();
+              
+                if (data.session_id) {
+                    sessionId = data.session_id;
+                }
+              
+                // Hide typing
+                showTyping(false);
+              
+                // Add assistant response
+                addMessage('assistant', data.message);
+              
+            } catch (error) {
+                console.error('Error:', error);
+                showTyping(false);
+                addMessage('assistant', 'Sorry, there was a problem. Could you please try again?');
+            }
+        }
+      
+        function addMessage(role, content, save = true) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+          
+            messageDiv.innerHTML = `
+                <div class="message-bubble">
+                    ${content}
+                </div>
+            `;
+          
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Save to localStorage unless explicitly told not to
+            if (save) {
+                saveChatMessage(role, content);
+            }
+        }
+      
+        function showTyping(show) {
+            const typing = document.getElementById('typing');
+            typing.style.display = show ? 'flex' : 'none';
+        }
+      
+
+        // Initialize chat when page loads
+        window.addEventListener('load', function() {
+            loadChatHistory();
+        });
+      
+        async function loadChatHistory() {
+            // Get session from localStorage
+            const savedSession = localStorage.getItem('chat_session_id');
+            const savedMessages = localStorage.getItem('chat_messages');
+            
+            if (savedSession && savedMessages) {
+                sessionId = savedSession;
+                
+                try {
+                    const messages = JSON.parse(savedMessages);
+                    
+                    // If we have messages in localStorage, display them immediately
+                    if (messages.length > 0) {
+                        const chatMessages = document.getElementById('chatMessages');
+                        chatMessages.innerHTML = '';
+                        
+                        // Display messages from localStorage
+                        messages.forEach(msg => {
+                            addMessage(msg.role, msg.content, false);
+                        });
+                        
+                        // Try to sync with backend in background
+                        await syncMessagesWithBackend(messages);
+                        return; // Exit early, we have messages to show
+                    }
+                    
+                    // If no messages in localStorage, try to load from backend
+                    const response = await fetch(`/api/chat/session/${sessionId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        if (data.messages && data.messages.length > 0) {
+                            // Clear current messages
+                            const chatMessages = document.getElementById('chatMessages');
+                            chatMessages.innerHTML = '';
+                            
+                            // Add all messages from backend
+                            data.messages.forEach(msg => {
+                                addMessage(msg.role, msg.content, false);
+                            });
+                            
+                            // Update localStorage with backend data
+                            localStorage.setItem('chat_messages', JSON.stringify(data.messages));
+                            return; // Exit early, we loaded messages from backend
+                        }
+                    }
+                    
+                    // Only start new conversation if no messages found anywhere
+                    await startNewConversation();
+                    
+                } catch (error) {
+                    console.error('Error loading chat history:', error);
+                    // Only start new conversation if we truly have no messages
+                    await startNewConversation();
+                }
+            } else {
+                // Generate new session ID for completely new chat
+                sessionId = generateSessionId();
+                localStorage.setItem('chat_session_id', sessionId);
+                localStorage.setItem('chat_messages', JSON.stringify([]));
+                await startNewConversation();
+            }
+        }
+        
+        async function syncMessagesWithBackend(messages) {
+            try {
+                await fetch(`/api/chat/sync/${sessionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ messages })
+                });
+            } catch (error) {
+                console.error('Error syncing messages:', error);
+            }
+        }
+        
+        async function startNewConversation() {
+            try {
+                // Send initial message to start conversation
+                const response = await fetch('/api/chat/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: 'start_conversation',
+                        session_id: sessionId,
+                        channel: 'website'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Add AI greeting
+                addMessage('assistant', data.message);
+                
+            } catch (error) {
+                console.error('Error starting conversation:', error);
+                // Fallback greeting
+                addMessage('assistant', "Hello! I'm Maria from Grupo Sineva. I help businesses expand to the USA and Canada through our immigration services. How can I assist you today?");
+            }
+        }
+        
+        
+        function generateSessionId() {
+            return 'chat_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+        }
+        
+        function saveChatMessage(role, content) {
+            const savedMessages = JSON.parse(localStorage.getItem('chat_messages') || '[]');
+            savedMessages.push({ role, content, timestamp: new Date().toISOString() });
+            localStorage.setItem('chat_messages', JSON.stringify(savedMessages));
+        }
+        
+        function clearChatHistory() {
+            if (confirm('This will permanently delete your chat history. Are you sure?')) {
+                localStorage.removeItem('chat_session_id');
+                localStorage.removeItem('chat_messages');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo Sineva - Business Immigration Consultation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+      
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+      
+        .nav-bar {
+            background: #1e40af;
+            padding: 0;
+        }
+      
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+      
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+      
+        .nav-item:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+      
+        .nav-item.active {
+            color: white;
+            border-bottom-color: #60a5fa;
+            background: rgba(255,255,255,0.1);
+        }
+      
+        .form-header {
+            background: #2563eb;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+      
+        .form-header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+      
+        .form-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+      
+        .form-body {
+            padding: 40px;
+        }
+      
+        .form-group {
+            margin-bottom: 24px;
+        }
+      
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+      
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+      
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+      
+        .required {
+            color: #dc2626;
+        }
+      
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+      
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+      
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+      
+        .submit-btn {
+            background: #2563eb;
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+      
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+      
+        .submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+      
+        .success-message {
+            display: none;
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+      
+        .error-message {
+            display: none;
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+      
+        .info-text {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+      
+        .chat-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+      
+        .chat-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+      
+        .chat-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="nav-bar">
+            <div class="nav-container">
+                <a href="/" class="nav-item">💬 AI Chat</a>
+            </div>
+        </div>
+        <div class="form-header">
+            <h1>🌎 Business Immigration Consultation</h1>
+            <p>Get expert guidance for expanding your business to USA or Canada</p>
+        </div>
+      
+        <div class="form-body">
+            <div id="successMessage" class="success-message">
+                <strong>Thank you!</strong> Your consultation request has been submitted successfully. 
+                Our team will contact you within 24 hours to schedule your consultation.
+            </div>
+            
+            <div id="errorMessage" class="error-message">
+                <strong>Error:</strong> <span id="errorText">Something went wrong. Please try again.</span>
+            </div>
+      
+            <form id="consultationForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="name" name="name" required placeholder="John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="john@company.com">
+                    </div>
+                </div>
+      
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone Number <span class="required">*</span></label>
+                        <input type="text" id="phone" name="phone" required placeholder="+1-555-123-4567 (US) or +52-555-123-4567 (Mexico)" pattern="^\+[1-9]\d{1,14}$" title="Please enter a valid phone number with country code (e.g., +1234567890)">
+                        <div class="info-text">Include country code for international numbers (only numbers, +, -, spaces, parentheses allowed)</div>
+                        <div class="phone-error" id="phoneError" style="display: none; color: #dc2626; font-size: 12px; margin-top: 5px;">
+                            Phone number must start with + and contain only numbers, spaces, hyphens, and parentheses
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="country">Country of Origin</label>
+                        <select id="country" name="country">
+                            <option value="">Select your country</option>
+                            <option value="usa">United States</option>
+                            <option value="canada">Canada</option>
+                            <option value="mexico">Mexico</option>
+                            <option value="colombia">Colombia</option>
+                            <option value="brazil">Brazil</option>
+                            <option value="argentina">Argentina</option>
+                            <option value="chile">Chile</option>
+                            <option value="peru">Peru</option>
+                            <option value="india">India</option>
+                            <option value="china">China</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="germany">Germany</option>
+                            <option value="france">France</option>
+                            <option value="spain">Spain</option>
+                            <option value="italy">Italy</option>
+                            <option value="japan">Japan</option>
+                            <option value="south_korea">South Korea</option>
+                            <option value="australia">Australia</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+      
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="businessType">Business Type</label>
+                        <select id="businessType" name="business_type">
+                            <option value="">Select business type</option>
+                            <option value="technology">Technology/Software</option>
+                            <option value="manufacturing">Manufacturing</option>
+                            <option value="consulting">Consulting</option>
+                            <option value="retail">Retail/E-commerce</option>
+                            <option value="restaurant">Restaurant/Food Service</option>
+                            <option value="real_estate">Real Estate</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="finance">Financial Services</option>
+                            <option value="import_export">Import/Export</option>
+                            <option value="construction">Construction</option>
+                            <option value="automotive">Automotive</option>
+                            <option value="education">Education</option>
+                            <option value="agriculture">Agriculture</option>
+                            <option value="energy">Energy/Renewable</option>
+                            <option value="transportation">Transportation/Logistics</option>
+                            <option value="media">Media/Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetCountry">Target Country</label>
+                        <select id="targetCountry" name="target_country">
+                            <option value="usa">United States</option>
+                            <option value="canada">Canada</option>
+                            <option value="both">Both USA and Canada</option>
+                        </select>
+                    </div>
+                </div>
+      
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="investment">Investment Capacity</label>
+                        <select id="investment" name="investment_capacity">
+                            <option value="">Select investment range</option>
+                            <option value="under_100k">Under $100,000</option>
+                            <option value="100k_300k">$100,000 - $300,000</option>
+                            <option value="300k_500k">$300,000 - $500,000</option>
+                            <option value="500k_800k">$500,000 - $800,000</option>
+                            <option value="800k_plus">$800,000+</option>
+                            <option value="flexible">Flexible based on opportunity</option>
+                        </select>
+                        <div class="info-text">This helps us recommend the best visa category</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeline">Preferred Timeline</label>
+                        <select id="timeline" name="timeline">
+                            <option value="">Select timeline</option>
+                            <option value="asap">As soon as possible</option>
+                            <option value="6_months">Within 6 months</option>
+                            <option value="1_year">Within 1 year</option>
+                            <option value="2_years">Within 2 years</option>
+                            <option value="planning">Just planning ahead</option>
+                        </select>
+                    </div>
+                </div>
+      
+                <div class="form-group">
+                    <label for="message">Additional Information</label>
+                    <textarea id="message" name="message" placeholder="Tell us about your business, specific visa interests, or any questions you have..."></textarea>
+                </div>
+      
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Request Free Consultation
+                </button>
+            </form>
+      
+        </div>
+    </div>
+
+    <script>
+        // Phone number validation
+        document.getElementById('phone').addEventListener('input', function(e) {
+            const phoneInput = e.target;
+            const phoneError = document.getElementById('phoneError');
+            const phonePattern = /^\+[1-9][0-9\s\-\(\)]{7,20}$/;
+            
+            if (phoneInput.value && !phonePattern.test(phoneInput.value)) {
+                phoneError.style.display = 'block';
+                phoneInput.style.borderColor = '#dc2626';
+            } else {
+                phoneError.style.display = 'none';
+                phoneInput.style.borderColor = '#e2e8f0';
+            }
+        });
+        
+        // Only allow certain characters in phone field
+        document.getElementById('phone').addEventListener('keydown', function(e) {
+            // Allow control keys (backspace, delete, tab, escape, enter, arrows)
+            if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Tab' || 
+                e.key === 'Escape' || e.key === 'Enter' || 
+                e.key === 'ArrowLeft' || e.key === 'ArrowRight' || 
+                e.key === 'ArrowUp' || e.key === 'ArrowDown' || 
+                (e.ctrlKey && (e.key === 'a' || e.key === 'c' || e.key === 'v' || e.key === 'x'))) {
+                return;
+            }
+            
+            // Only allow specific characters for phone input
+            const allowedChars = /^[0-9+\-\(\)\s]$/;
+            if (!allowedChars.test(e.key)) {
+                e.preventDefault();
+            }
+            
+            // Additional validation: + only at the beginning
+            if (e.key === '+' && this.value.length > 0) {
+                e.preventDefault();
+            }
+        });
+        
+        document.getElementById('consultationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const successMsg = document.getElementById('successMessage');
+            const errorMsg = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Reset messages
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Add source
+            data.source = 'consultation_form';
+            
+            try {
+                const response = await fetch('/api/webhook/form-submission', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    successMsg.style.display = 'block';
+                    this.reset();
+                    
+                    // Scroll to success message
+                    successMsg.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    errorText.textContent = result.error || 'Something went wrong. Please try again.';
+                    errorMsg.style.display = 'block';
+                    errorMsg.scrollIntoView({ behavior: 'smooth' });
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorText.textContent = 'Network error. Please check your connection and try again.';
+                errorMsg.style.display = 'block';
+                errorMsg.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Request Free Consultation';
+        });
+    </script>
+</body>
+</html>
